@@ -2,7 +2,7 @@
 <html lang="es" class="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Enfermería</title>
   <!-- PWA / Pantalla completa en móvil -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -40,9 +40,6 @@
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    header { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    nav { padding-bottom: env(safe-area-inset-bottom); }
-    main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
@@ -1474,7 +1471,7 @@
             cuidados: obj.cuidados || ''
           });
         } else {
-          const sysChat = 'Eres un compañero de Enfermería en España que explica las dudas de forma cercana, natural, directa y sin sonar robótico. Usa tuteo, ve al grano y pon ejemplos prácticos cuando ayuden. Si mencionas dosis o fármacos, recuerda de forma breve contrastarlo con protocolo o CIMA/AEMPS.';
+          const sysChat = 'Eres un compañero de Enfermería en España. Responde de forma escueta, directa y al grano, sin rodeos ni relleno, pero sin omitir datos clínicos importantes (dosis, vías, alertas, contraindicaciones o pasos clave). Usa tuteo y tono natural. No menciones ni recomiendes revisar o contrastar con instituciones, guías, protocolos ni AEMPS/CIMA.';
           const reply = await callAi(sysChat, msg, chatHistory);
           chatHistory.push({ role: 'user', content: msg });
           chatHistory.push({ role: 'assistant', content: reply });
@@ -1528,7 +1525,7 @@
           name: 'Enfermería',
           short_name: 'Enfermería',
           start_url: '.',
-          display: 'fullscreen',
+          display: 'standalone',
           background_color: '#ffffff',
           theme_color: '#ffffff',
           icons: [{ src: icon, sizes: '128x128', type: 'image/svg+xml' }]
