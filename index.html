@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enfermería</title>
+  <!-- PWA / Pantalla completa en móvil -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Enfermería">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Ctext x='64' y='79' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='54' fill='white'%3EE%2B%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Ctext x='64' y='79' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='54' fill='white'%3EE%2B%3C/text%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            teal: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <div class="w-full max-w-md mx-auto min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col shadow-xl sm:border-x border-slate-200/80 dark:border-slate-800">
+
+  <!-- CABECERA -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-teal-600 text-white font-black text-xs flex items-center justify-center shadow-sm">E+</div>
+      <h1 class="text-sm font-black tracking-tight leading-none text-slate-900 dark:text-white">Enfermería</h1>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 w-full px-4 pt-4 pb-24">
+
+    <!-- ==================== PESTAÑA 1: DICCIONARIO ==================== -->
+    <section id="tab-dict" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-slate-900 dark:text-white">Diccionario</h2>
+          <p id="dictCount" class="text-[11px] text-slate-500 dark:text-slate-400">0 fichas guardadas</p>
+        </div>
+        <button type="button" onclick="openAiCreateModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+          ✨ Crear con IA
+        </button>
+      </div>
+
+      <input id="dictSearch" type="text" placeholder="Buscar fármaco, marca comercial, técnica, cura..."
+        class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+
+      <!-- 5 Filtros agrupados -->
+      <div id="dictFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="Todos" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white">Todos</button>
+        <button data-cat="Favoritos" class="cat-pill shrink-0 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-amber-500" title="Solo favoritos">★</button>
+        <button data-cat="Fármacos y Sueros" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Fármacos y Sueros</button>
+        <button data-cat="Técnicas y Curas" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Técnicas y Curas</button>
+        <button data-cat="Patologías y Urgencias" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Patologías y Urgencias</button>
+        <button data-cat="Valores y Siglas" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Valores y Siglas</button>
+      </div>
+
+      <div id="dictList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: ESCALAS ==================== -->
+    <section id="tab-escalas" class="hidden space-y-3">
+      <div>
+        <h2 class="text-base font-black text-slate-900 dark:text-white">Escalas clínicas</h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Busca por nombre o síntoma (ej. dolor, caídas, piel...)</p>
+      </div>
+
+      <input id="scaleSearch" type="text" placeholder="Buscar escala (EVA, Glasgow, dolor...)"
+        class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+
+      <div id="scaleFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button data-scat="Todas" class="scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white">Todas</button>
+        <button data-scat="Favoritas" class="scat-pill shrink-0 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-amber-500" title="Solo favoritas">★</button>
+        <button data-scat="Dolor" class="scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Dolor</button>
+        <button data-scat="Neurológica" class="scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Neurológica</button>
+        <button data-scat="Piel/UPP" class="scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Piel/UPP</button>
+        <button data-scat="Caídas" class="scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Caídas</button>
+      </div>
+
+      <div id="scaleList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: CHAT IA ==================== -->
+    <section id="tab-chat" class="hidden flex flex-col h-[calc(100vh-170px)]">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 class="text-base font-black text-slate-900 dark:text-white">Chat IA</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Consulta dudas o genera fichas directas</p>
+        </div>
+        <button id="chatModeToggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 text-[11px] font-bold text-teal-700 dark:text-teal-300">
+          Modo: Chat
+        </button>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2.5 pb-3 pr-1">
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-xs text-slate-600 dark:text-slate-300">
+          ¡Hola! Configura tu clave de <b>Gemini</b> o <b>Azure OpenAI</b> en la pestaña <b>Ajustes</b> para usar el chat o crear fichas automáticas.
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="quickChat('Prepárame una ficha de Sondaje vesical', true)" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">+ Ficha: Sondaje vesical</button>
+          <button type="button" onclick="quickChat('¿Qué vigilar en una perfusión de vancomicina?', false)" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Duda: Vancomicina</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="chatInput" type="text" placeholder="Escribe tu duda o ficha..."
+            class="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+          <button id="chatSendBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 rounded-xl text-sm">
+            Enviar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: CÁLCULOS ==================== -->
+    <section id="tab-calc" class="hidden space-y-3">
+      <div>
+        <h2 class="text-base font-black text-slate-900 dark:text-white">Calculadoras</h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Revisa siempre el resultado antes de administrar</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnCalcGoteo" onclick="switchCalc('goteo')" class="py-2 rounded-xl text-xs font-bold bg-teal-600 text-white">Goteo / Perfusión</button>
+        <button type="button" id="btnCalcDosis" onclick="switchCalc('dosis')" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Dosis (Regla de 3)</button>
+      </div>
+
+      <!-- Goteo -->
+      <div id="calc-goteo" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Volumen (ml)</label>
+            <input id="goteoVol" type="number" value="500" oninput="calcGoteo()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tiempo (horas)</label>
+            <input id="goteoHoras" type="number" step="0.1" value="8" oninput="calcGoteo()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Factor goteo</label>
+          <select id="goteoFactor" onchange="calcGoteo()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+            <option value="20">Macrogoteo (20 gotas/ml)</option>
+            <option value="60">Microgoteo (60 gotas/ml)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <div class="bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-xl p-3 text-center">
+            <div id="resMlh" class="text-xl font-black text-teal-700 dark:text-teal-300">62.5</div>
+            <div class="text-[10px] font-semibold text-teal-600 dark:text-teal-400">ml/hora (bomba)</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center">
+            <div id="resGtm" class="text-xl font-black text-slate-900 dark:text-white">21</div>
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">gotas/minuto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dosis -->
+      <div id="calc-dosis" class="hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Dosis prescrita (mg)</label>
+          <input id="dosisPresc" type="number" step="0.1" value="500" oninput="calcDosis()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tengo (mg)</label>
+            <input id="dosisDisp" type="number" step="0.1" value="1000" oninput="calcDosis()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">En (ml)</label>
+            <input id="dosisVol" type="number" step="0.1" value="4" oninput="calcDosis()" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-xl p-3.5 text-center">
+          <div id="resDosis" class="text-2xl font-black text-teal-700 dark:text-teal-300">2.00 ml</div>
+          <div class="text-[10px] font-semibold text-teal-600 dark:text-teal-400">Volumen a cargar</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 5: AJUSTES ==================== -->
+    <section id="tab-ajustes" class="hidden space-y-3">
+      <div>
+        <h2 class="text-base font-black text-slate-900 dark:text-white">Ajustes</h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Configuración local (todo se guarda solo en tu móvil)</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div>
+          <h3 class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Apariencia</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Cambiar entre modo claro y oscuro</p>
+        </div>
+        <button id="themeToggle" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700">
+          🌙 Oscuro
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+        <h3 class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Proveedor de IA</h3>
+        <select id="aiProvider" onchange="toggleAiFields()" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          <option value="gemini">Google Gemini API (Gratis)</option>
+          <option value="azure">Azure OpenAI</option>
+        </select>
+
+        <div id="geminiFields" class="space-y-2">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Clave API de Gemini</label>
+            <input id="geminiKey" type="password" placeholder="AIza..." class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div id="azureFields" class="hidden space-y-2">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Endpoint Azure</label>
+            <input id="azureEndpoint" type="text" placeholder="https://tu-recurso.openai.azure.com" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Deployment</label>
+            <input id="azureDeployment" type="text" placeholder="gpt-4.1-mini" class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Clave API Azure</label>
+            <input id="azureKey" type="password" placeholder="Tu clave..." class="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveSettings()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm py-2.5 rounded-xl">
+            Guardar ajustes
+          </button>
+          <button id="testAiBtn" type="button" onclick="testAiConnection()" class="bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm py-2.5 rounded-xl">
+            Probar conexión
+          </button>
+        </div>
+        <p id="testAiResult" class="hidden text-[11px] font-semibold text-center"></p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Uso estimado de IA</h3>
+          <button type="button" onclick="resetAiStats()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500">Reiniciar</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-2.5 border border-slate-200/70 dark:border-slate-700">
+            <div id="aiStatCalls" class="text-lg font-black text-slate-900 dark:text-white">0</div>
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Consultas</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-2.5 border border-slate-200/70 dark:border-slate-700">
+            <div id="aiStatTokens" class="text-lg font-black text-slate-900 dark:text-white">0</div>
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Tokens aprox.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Copia de seguridad (JSON)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackup()" class="bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">Exportar JSON</button>
+          <label class="cursor-pointer bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold py-2.5 rounded-xl text-center">
+            Importar JSON
+            <input id="importInput" type="file" accept=".json" class="hidden" onchange="importBackup(event)">
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (5 PESTAÑAS) -->
+  <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 sm:border-x">
+    <div class="grid grid-cols-5">
+      <button type="button" data-tab="dict" onclick="switchTab('dict')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-teal-600 dark:text-teal-400 font-bold">
+        <span class="text-base leading-none">📖</span>
+        <span class="text-[10px]">Diccionario</span>
+      </button>
+      <button type="button" data-tab="escalas" onclick="switchTab('escalas')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-base leading-none">📋</span>
+        <span class="text-[10px]">Escalas</span>
+      </button>
+      <button type="button" data-tab="chat" onclick="switchTab('chat')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-base leading-none">💬</span>
+        <span class="text-[10px]">Chat IA</span>
+      </button>
+      <button type="button" data-tab="calc" onclick="switchTab('calc')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-base leading-none">🧮</span>
+        <span class="text-[10px]">Cálculos</span>
+      </button>
+      <button type="button" data-tab="ajustes" onclick="switchTab('ajustes')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[10px]">Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  </div>
+
+  <!-- ==================== MODAL: DETALLE DE FICHA ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-md max-h-[88vh] rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="dmCategory" class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400"></div>
+          <h3 id="dmTitle" class="text-base font-black text-slate-900 dark:text-white truncate"></h3>
+          <div id="dmMarcas" class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="dmFavBtn" type="button" onclick="toggleCurrentFav()" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-base flex items-center justify-center">☆</button>
+          <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 font-bold text-sm flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div id="dmPhotoWrap" class="hidden">
+          <img id="dmPhoto" src="" alt="Foto de la ficha" class="w-full max-h-48 object-cover rounded-2xl border border-slate-200 dark:border-slate-700">
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700">
+          <div class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1">🎯 Para qué sirve</div>
+          <p id="dmIndicacion" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700">
+          <div id="dmDilucionLabel" class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1.5">💧 Dilución / Pasos clave</div>
+          <div id="dmDilucion" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+        </div>
+
+        <div class="bg-amber-50 dark:bg-amber-950/30 rounded-2xl p-3 border border-amber-200 dark:border-amber-800">
+          <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 mb-1">⚠️ Ojo / Alertas</div>
+          <p id="dmAlertas" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700">
+          <div class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1">🩺 Cuidados de enfermería</div>
+          <p id="dmCuidados" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="dmVerifiedBtn" type="button" onclick="toggleCurrentVerified()" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            Marcar revisado
+          </button>
+          <label class="cursor-pointer text-xs font-bold py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            📷 Foto
+            <input id="detailPhotoInput" type="file" accept="image/*" class="hidden">
+          </label>
+          <button type="button" onclick="openEditCurrent()" class="text-xs font-bold py-2 px-3 rounded-xl bg-teal-600 text-white">Editar</button>
+          <button type="button" onclick="deleteCurrentEntry()" class="text-xs font-bold py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">Borrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ESCALA CLÍNICA ==================== -->
+  <div id="scaleModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-md max-h-[88vh] rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="smCategory" class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400"></div>
+          <h3 id="smTitle" class="text-base font-black text-slate-900 dark:text-white truncate"></h3>
+        </div>
+        <button type="button" onclick="closeScaleModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3">
+        <p id="smDefinition" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+        <div id="smGroups" class="space-y-2.5"></div>
+
+        <div id="smResultCard" class="rounded-2xl p-3.5 border bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-100">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-75">Puntuación total</div>
+              <div id="smLabel" class="text-sm font-black"></div>
+            </div>
+            <div id="smScore" class="text-3xl font-black">0</div>
+          </div>
+          <p id="smDetail" class="text-xs mt-1.5 opacity-90"></p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700 space-y-1">
+          <div class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1">Criterios de referencia</div>
+          <div id="smCriteria" class="space-y-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR FICHA ==================== -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-md max-h-[88vh] rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-sm font-black text-slate-900 dark:text-white">Editar ficha</h3>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5">
+        <input id="editNombre" type="text" placeholder="Nombre" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <input id="editMarcas" type="text" placeholder="Marcas comerciales / Alias (ej. Nolotil, Clexane...)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <select id="editCategoria" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+          <option value="Fármacos">Fármacos</option>
+          <option value="Sueros">Sueros</option>
+          <option value="Técnicas">Técnicas</option>
+          <option value="Curas / Heridas">Curas / Heridas</option>
+          <option value="Patologías">Patologías</option>
+          <option value="Urgencias / Protocolos">Urgencias / Protocolos</option>
+          <option value="Analíticas / Valores">Analíticas / Valores</option>
+          <option value="Constantes">Constantes</option>
+          <option value="Siglas / Abreviaturas">Siglas / Abreviaturas</option>
+        </select>
+        <textarea id="editIndicacion" rows="2" placeholder="Para qué sirve" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="editDilucion" rows="4" placeholder="Un paso por línea para verlo numerado en Técnicas/Curas" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="editAlertas" rows="2" placeholder="Ojo / Alertas" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="editCuidados" rows="2" placeholder="Cuidados de enfermería" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        <button type="button" onclick="saveEditEntry()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm py-2.5 rounded-xl">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREAR FICHA CON IA ==================== -->
+  <div id="aiCreateModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-slate-900 dark:text-white">✨ Crear ficha con IA</h3>
+        <button type="button" onclick="closeAiCreateModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 font-bold text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Escribe el nombre del fármaco, técnica, cura o analítica y la IA la guardará con tu esquema en el diccionario.</p>
+      <input id="aiCreateTopic" type="text" placeholder="Ej: Paracetamol IV, Sondaje vesical, INR..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+      <select id="aiCreateCat" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <option value="Auto-detectar">Categoría: Auto-detectar</option>
+        <option value="Fármacos">Fármacos</option>
+        <option value="Sueros">Sueros</option>
+        <option value="Técnicas">Técnicas</option>
+        <option value="Curas / Heridas">Curas / Heridas</option>
+        <option value="Patologías">Patologías</option>
+        <option value="Urgencias / Protocolos">Urgencias / Protocolos</option>
+        <option value="Analíticas / Valores">Analíticas / Valores</option>
+      </select>
+      <button id="aiCreateBtn" type="button" onclick="generateEntryWithAi()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm py-2.5 rounded-xl">
+        Generar y guardar ficha
+      </button>
+      <div id="aiCreateClarify" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-3 space-y-2">
+        <p id="aiCreateQuestion" class="text-xs font-semibold text-amber-900 dark:text-amber-200"></p>
+        <div id="aiCreateSuggestions" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    // ==================== DATOS INICIALES ====================
+    const GROUP_MAP = {
+      'Fármacos': 'Fármacos y Sueros',
+      'Sueros': 'Fármacos y Sueros',
+      'Técnicas': 'Técnicas y Curas',
+      'Curas / Heridas': 'Técnicas y Curas',
+      'Patologías': 'Patologías y Urgencias',
+      'Urgencias / Protocolos': 'Patologías y Urgencias',
+      'Analíticas / Valores': 'Valores y Siglas',
+      'Constantes': 'Valores y Siglas',
+      'Siglas / Abreviaturas': 'Valores y Siglas'
+    };
+
+    const SAMPLE_ENTRIES = [
+      {
+        id: 1,
+        nombre: 'Vancomicina',
+        marcas: 'Diatracin, Vancocina',
+        categoria: 'Fármacos',
+        indicacion: 'Antibiótico glucopéptido para infecciones graves por bacterias Gram positivas (ej. SARM).',
+        dilucion: 'Diluir en 100-250 ml de SF 0,9% o SG 5% según dosis. Infundir lentamente (mínimo 60 min; 500 mg/h máx.).',
+        alertas: 'Síndrome del hombre rojo si se infunde rápido. Nefrotoxicidad y ototoxicidad. Vigilar flebitis.',
+        cuidados: 'Monitorizar función renal y niveles valle si pautado. Usar vía de buen calibre y vigilar extravasación.',
+        revisado: false,
+        fav: false
+      },
+      {
+        id: 2,
+        nombre: 'Suero Fisiológico 0,9%',
+        marcas: 'SF 0,9%, ClNa 0,9%',
+        categoria: 'Sueros',
+        indicacion: 'Reposición de líquidos y electrolitos (NaCl isotónico), lavado de vías y dilución de fármacos.',
+        dilucion: 'Administración directa IV según pauta médica y estado hemodinámico del paciente.',
+        alertas: 'Precaución en insuficiencia cardiaca, hipertensión o edema por riesgo de sobrecarga de volumen.',
+        cuidados: 'Vigilar balance hídrico, edemas, disnea y permeabilidad de la vía.',
+        revisado: false,
+        fav: false
+      },
+      {
+        id: 3,
+        nombre: 'Canalización de vía periférica',
+        categoria: 'Técnicas',
+        indicacion: 'Acceso venoso periférico para fluidoterapia, medicación IV o extracción analítica.',
+        dilucion: 'Higiene de manos y colocación de guantes.\nSeleccionar vena distal de buen calibre y colocar compresor.\nDesinfectar con clorhexidina alcohólica 2% y dejar secar.\nPuncionar con bisel hacia arriba a 15-30° hasta reflujo.\nAvanzar catéter y retirar fiador mientras se retira compresor.\nConectar llave/bioconector, purgar y comprobar permeabilidad.\nFijar con apósito transparente estéril y registrar fecha y calibre.',
+        alertas: 'No puncionar en extremidades con fístula AV, linfedema o infección local.',
+        cuidados: 'Vigilar signos de flebitis (eritema, calor, dolor, induración) en cada turno.',
+        revisado: false,
+        fav: false
+      },
+      {
+        id: 4,
+        nombre: 'Apósitos de espuma polimérica',
+        categoria: 'Curas / Heridas',
+        indicacion: 'Absorber exudado moderado o abundante en heridas (UPP, úlceras venosas, heridas quirúrgicas).',
+        dilucion: 'Retirar apósito previo suavemente.\nLimpiar herida con suero fisiológico o solución indicada.\nSecar cuidadosamente solo la piel perilesional.\nAplicar apósito dejando 2-3 cm de margen sobre piel sana.\nAsegurar fijación si no es adhesivo.\nCambiar cuando el exudado se acerque a 1 cm del borde.',
+        alertas: 'No usar en heridas secas o necróticas sin desbridar. Vigilar maceración de bordes.',
+        cuidados: 'Registrar tamaño, aspecto del lecho, cantidad de exudado y estado de la piel perilesional.',
+        revisado: false,
+        fav: false
+      },
+      {
+        id: 5,
+        nombre: 'Potasio sérico (K+)',
+        categoria: 'Analíticas / Valores',
+        indicacion: 'Valorar el equilibrio electrolítico y el riesgo de arritmias o debilidad neuromuscular.',
+        dilucion: 'Referencia habitual orientativa en adulto: 3,5–5,0 mEq/L (confirmar rango del laboratorio).',
+        alertas: 'Hipopotasemia: calambres, íleo, ondas U. Hiperpotasemia: riesgo de arritmias graves, ondas T picudas.',
+        cuidados: 'Avisar ante valores críticos. En reposición IV respetar dilución, vía y ritmo pautados.',
+        revisado: false,
+        fav: false
+      },
+      {
+        id: 6,
+        nombre: 'Shock séptico / Protocolo inicial',
+        categoria: 'Urgencias / Protocolos',
+        indicacion: 'Actuación rápida ante sospecha de sepsis o hipoperfusión tisular.',
+        dilucion: 'Valoración ABCDE y constantes completas.\nOxigenoterapia si SatO2 baja.\nCanalizar 2 vías periféricas gruesas.\nExtraer analítica con lactato y hemocultivos antes del antibiótico.\nAdministrar antibioterapia precoz y fluidoterapia pautada.',
+        alertas: 'La hipotensión persistente pese a fluidos requiere valoración urgente de vasopresores.',
+        cuidados: 'Vigilar diuresis horaria, nivel de consciencia, relleno capilar y reevaluar lactato.',
+        revisado: false,
+        fav: false
+      }
+    ];
+
+    const SCALES_DATA = [
+      {
+        id: 'eva',
+        nombre: 'EVA / Dolor',
+        categoria: 'Dolor',
+        keywords: 'dolor analgesia escala visual analogica',
+        definicion: 'Cuantifica la intensidad del dolor subjetivo del paciente de 0 (sin dolor) a 10 (peor dolor imaginable).',
+        groups: [
+          {
+            label: 'Nivel de dolor referido',
+            items: [
+              { label: '0 - Sin dolor', pts: 0 },
+              { label: '1 a 3 - Dolor leve', pts: 2 },
+              { label: '4 a 6 - Dolor moderado', pts: 5 },
+              { label: '7 a 9 - Dolor intenso', pts: 8 },
+              { label: '10 - Dolor insoportable', pts: 10 }
+            ]
+          }
+        ],
+        interpret: (s) => {
+          if (s === 0) return { label: 'Sin dolor', detail: 'Continuar vigilancia habitual.', tone: 'emerald' };
+          if (s <= 3) return { label: 'Dolor leve', detail: 'Valorar medidas no farmacológicas o analgesia de primer escalón.', tone: 'teal' };
+          if (s <= 6) return { label: 'Dolor moderado', detail: 'Revisar pauta analgésica y reevaluar tras administrar.', tone: 'amber' };
+          return { label: 'Dolor intenso', detail: 'Priorizar analgesia pautada y avisar al médico si no cede.', tone: 'rose' };
+        },
+        criteria: ['0: Sin dolor', '1–3: Dolor leve', '4–6: Dolor moderado', '7–10: Dolor intenso / grave']
+      },
+      {
+        id: 'glasgow',
+        nombre: 'Escala de Glasgow (GCS)',
+        categoria: 'Neurológica',
+        keywords: 'consciencia coma traumatismo neuro glasgow',
+        definicion: 'Evalúa el nivel de consciencia mediante respuesta ocular, verbal y motora (rango de 3 a 15 puntos).',
+        groups: [
+          {
+            label: 'Respuesta ocular (O)',
+            items: [
+              { label: 'Espontánea', pts: 4 },
+              { label: 'A la orden verbal', pts: 3 },
+              { label: 'Al dolor', pts: 2 },
+              { label: 'Ninguna', pts: 1 }
+            ]
+          },
+          {
+            label: 'Respuesta verbal (V)',
+            items: [
+              { label: 'Orientado', pts: 5 },
+              { label: 'Confuso', pts: 4 },
+              { label: 'Palabras inapropiadas', pts: 3 },
+              { label: 'Sonidos incomprensibles', pts: 2 },
+              { label: 'Ninguna', pts: 1 }
+            ]
+          },
+          {
+            label: 'Respuesta motora (M)',
+            items: [
+              { label: 'Obedece órdenes', pts: 6 },
+              { label: 'Localiza el dolor', pts: 5 },
+              { label: 'Retira al dolor', pts: 4 },
+              { label: 'Flexión anormal (decorticación)', pts: 3 },
+              { label: 'Extensión anormal (descerebración)', pts: 2 },
+              { label: 'Ninguna', pts: 1 }
+            ]
+          }
+        ],
+        interpret: (s) => {
+          if (s >= 13) return { label: 'TCE leve / Alerta', detail: 'Vigilar evolución neurológica.', tone: 'emerald' };
+          if (s >= 9) return { label: 'Deterioro moderado', detail: 'Aviso médico y vigilancia estrecha.', tone: 'amber' };
+          return { label: 'Deterioro grave / Coma', detail: 'Alerta crítica: valorar protección de vía aérea.', tone: 'rose' };
+        },
+        criteria: ['13–15: Leve', '9–12: Moderado', '3–8: Grave (criterio clásico de intubación ≤8)']
+      },
+      {
+        id: 'braden',
+        nombre: 'Escala de Braden',
+        categoria: 'Piel/UPP',
+        keywords: 'ulceras presion upp piel escaras braden',
+        definicion: 'Valora el riesgo de desarrollar úlceras por presión (UPP). A menor puntuación, mayor riesgo.',
+        groups: [
+          {
+            label: 'Percepción sensorial',
+            items: [
+              { label: 'Sin limitaciones', pts: 4 },
+              { label: 'Ligeramente limitada', pts: 3 },
+              { label: 'Muy limitada', pts: 2 },
+              { label: 'Completamente limitada', pts: 1 }
+            ]
+          },
+          {
+            label: 'Exposición a la humedad',
+            items: [
+              { label: 'Raramente húmeda', pts: 4 },
+              { label: 'Ocasionalmente húmeda', pts: 3 },
+              { label: 'A menudo húmeda', pts: 2 },
+              { label: 'Constantemente húmeda', pts: 1 }
+            ]
+          },
+          {
+            label: 'Actividad',
+            items: [
+              { label: 'Deambula frecuentemente', pts: 4 },
+              { label: 'Deambula ocasionalmente', pts: 3 },
+              { label: 'En silla', pts: 2 },
+              { label: 'Encamado', pts: 1 }
+            ]
+          },
+          {
+            label: 'Movilidad',
+            items: [
+              { label: 'Sin limitaciones', pts: 4 },
+              { label: 'Ligeramente limitada', pts: 3 },
+              { label: 'Muy limitada', pts: 2 },
+              { label: 'Completamente inmóvil', pts: 1 }
+            ]
+          }
+        ],
+        interpret: (s) => {
+          if (s >= 14) return { label: 'Riesgo bajo', detail: 'Mantener higiene e hidratación de la piel.', tone: 'emerald' };
+          if (s >= 11) return { label: 'Riesgo moderado', detail: 'Cambios posturales y vigilancia de apoyos.', tone: 'amber' };
+          return { label: 'Riesgo alto', detail: 'Medidas intensivas de prevención y colchón antiescaras.', tone: 'rose' };
+        },
+        criteria: ['Versión rápida orientativa (4 ítems). En la escala completa de 6 ítems (6–23): ≤12 alto riesgo, 13–14 moderado, 15–18 bajo.']
+      },
+      {
+        id: 'downton',
+        nombre: 'Escala de Downton',
+        categoria: 'Caídas',
+        keywords: 'caidas riesgo seguridad downton',
+        definicion: 'Evalúa el riesgo de caídas en pacientes hospitalizados según caídas previas, medicación y estado.',
+        groups: [
+          {
+            label: 'Caídas previas',
+            items: [
+              { label: 'No', pts: 0 },
+              { label: 'Sí', pts: 1 }
+            ]
+          },
+          {
+            label: 'Medicamentos de riesgo (sedantes, diuréticos...)',
+            items: [
+              { label: 'Ninguno', pts: 0 },
+              { label: 'Uno o más', pts: 1 }
+            ]
+          },
+          {
+            label: 'Déficits sensoriales (visual, auditivo, extremidades)',
+            items: [
+              { label: 'Ninguno', pts: 0 },
+              { label: 'Presente', pts: 1 }
+            ]
+          },
+          {
+            label: 'Estado mental',
+            items: [
+              { label: 'Orientado', pts: 0 },
+              { label: 'Confuso', pts: 1 }
+            ]
+          }
+        ],
+        interpret: (s) => {
+          if (s >= 3) return { label: 'Alto riesgo de caídas', detail: 'Cama baja, timbre a mano, calzado cerrado y barandillas según protocolo.', tone: 'rose' };
+          return { label: 'Bajo riesgo de caídas', detail: 'Medidas estándar de seguridad.', tone: 'emerald' };
+        },
+        criteria: ['0–2 puntos: Bajo riesgo', '≥3 puntos: Alto riesgo de caídas']
+      }
+    ];
+
+    // ==================== ESTADO ====================
+    let activeCat = 'Todos';
+    let activeScaleCat = 'Todas';
+    let currentEntryId = null;
+    let currentScale = null;
+    let currentScaleSelections = [];
+    let chatFichaMode = false;
+    let db = null;
+
+    // ==================== UTILIDADES ====================
+    function normalizeStr(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function matchesGroup(cat, group) {
+      if (group === 'Todos') return true;
+      return (GROUP_MAP[cat] || cat) === group;
+    }
+
+    // ==================== ALMACENAMIENTO ====================
+    function getDict() {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem('ep_dict') || '[]');
+      } catch (e) { list = []; }
+      if (!Array.isArray(list) || list.length === 0) {
+        list = SAMPLE_ENTRIES.map(e => ({ ...e }));
+        localStorage.setItem('ep_dict', JSON.stringify(list));
+      } else {
+        let added = false;
+        SAMPLE_ENTRIES.forEach(s => {
+          if (!list.some(x => x.id === s.id || (x.nombre || '').toLowerCase() === s.nombre.toLowerCase())) {
+            list.push({ ...s });
+            added = true;
+          }
+        });
+        if (added) localStorage.setItem('ep_dict', JSON.stringify(list));
+      }
+      return list;
+    }
+
+    function saveDict(list) {
+      localStorage.setItem('ep_dict', JSON.stringify(list));
+    }
+
+    function getScaleFavs() {
+      try { return JSON.parse(localStorage.getItem('ep_scale_favs') || '[]'); } catch (e) { return []; }
+    }
+
+    function toggleScaleFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      let favs = getScaleFavs();
+      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      localStorage.setItem('ep_scale_favs', JSON.stringify(favs));
+      renderScales();
+    }
+
+    function toggleDictFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      const list = getDict();
+      const idx = list.findIndex(x => x.id === Number(id));
+      if (idx !== -1) {
+        list[idx].fav = !list[idx].fav;
+        saveDict(list);
+        renderDict();
+      }
+    }
+
+    function initIndexedDB() {
+      try {
+        const req = indexedDB.open('EnferPocketPhotos', 1);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos');
+        };
+        req.onsuccess = e => { db = e.target.result; };
+      } catch (e) {}
+    }
+
+    function savePhoto(id, dataUrl) {
+      return new Promise(res => {
+        if (!db) return res();
+        const tx = db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').put(dataUrl, String(id));
+        tx.oncomplete = () => res();
+      });
+    }
+
+    function getPhoto(id) {
+      return new Promise(res => {
+        if (!db) return res(null);
+        const tx = db.transaction('photos', 'readonly');
+        const req = tx.objectStore('photos').get(String(id));
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    function switchTab(tab) {
+      ['dict', 'escalas', 'chat', 'calc', 'ajustes'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-teal-600', isActive);
+        btn.classList.toggle('dark:text-teal-400', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+    }
+
+    // ==================== DICCIONARIO ====================
+    function renderDict() {
+      const list = getDict();
+      const q = normalizeStr((document.getElementById('dictSearch')?.value || '').trim());
+      const countEl = document.getElementById('dictCount');
+      if (countEl) countEl.textContent = `${list.length} fichas guardadas`;
+
+      const filtered = list.filter(item => {
+        if (activeCat === 'Favoritos' && !item.fav) return false;
+        if (activeCat !== 'Favoritos' && !matchesGroup(item.categoria, activeCat)) return false;
+        if (!q) return true;
+        return (
+          normalizeStr(item.nombre).includes(q) ||
+          normalizeStr(item.marcas).includes(q) ||
+          normalizeStr(item.categoria).includes(q) ||
+          normalizeStr(item.indicacion).includes(q) ||
+          normalizeStr(item.dilucion).includes(q) ||
+          normalizeStr(item.alertas).includes(q) ||
+          normalizeStr(item.cuidados).includes(q)
+        );
+      }).sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
+
+      const container = document.getElementById('dictList');
+      if (!container) return;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No se encontraron fichas.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div onclick="openDetail(${item.id})" class="cursor-pointer w-full text-left bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm block">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400">${escapeHtml(item.categoria)}</span>
+            <div class="flex items-center gap-2">
+              ${item.revisado ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Revisado</span>' : ''}
+              <button type="button" onclick="toggleDictFav(${item.id}, event)" aria-label="Favorito" class="text-base leading-none ${item.fav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}">${item.fav ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${escapeHtml(item.nombre)}</h3>
+          ${item.marcas ? `<p class="text-[11px] font-semibold text-teal-600/80 dark:text-teal-400/80 mt-0.5">Marcas: ${escapeHtml(item.marcas)}</p>` : ''}
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(item.indicacion || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    async function openDetail(id) {
+      const item = getDict().find(x => x.id === Number(id));
+      if (!item) return;
+      currentEntryId = item.id;
+
+      document.getElementById('dmCategory').textContent = item.categoria || '';
+      document.getElementById('dmTitle').textContent = item.nombre || '';
+      const dmMarcas = document.getElementById('dmMarcas');
+      if (dmMarcas) {
+        if (item.marcas && item.marcas.trim()) {
+          dmMarcas.textContent = 'Marcas: ' + item.marcas.trim();
+          dmMarcas.classList.remove('hidden');
+        } else {
+          dmMarcas.textContent = '';
+          dmMarcas.classList.add('hidden');
+        }
+      }
+      document.getElementById('dmIndicacion').textContent = item.indicacion || '—';
+      document.getElementById('dmAlertas').textContent = item.alertas || '—';
+      document.getElementById('dmCuidados').textContent = item.cuidados || '—';
+
+      const favBtn = document.getElementById('dmFavBtn');
+      favBtn.textContent = item.fav ? '★' : '☆';
+      favBtn.className = `w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-base flex items-center justify-center ${item.fav ? 'text-amber-400' : 'text-slate-400'}`;
+
+      const verBtn = document.getElementById('dmVerifiedBtn');
+      verBtn.textContent = item.revisado ? '✓ Revisado' : 'Marcar revisado';
+
+      const isStep = item.categoria === 'Técnicas' || item.categoria === 'Curas / Heridas';
+      document.getElementById('dmDilucionLabel').textContent = isStep ? '🪜 Pasos clave' : '💧 Dilución / Referencia';
+      const dilEl = document.getElementById('dmDilucion');
+      const rawSteps = (item.dilucion || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (isStep && rawSteps.length > 1) {
+        dilEl.innerHTML = `<div class="space-y-1.5">${rawSteps.map((st, i) => `
+          <div class="flex items-start gap-2">
+            <span class="shrink-0 w-5 h-5 rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
+            <span>${escapeHtml(st)}</span>
+          </div>`).join('')}</div>`;
+      } else {
+        dilEl.textContent = item.dilucion || '—';
+      }
+
+      const photo = await getPhoto(item.id);
+      const wrap = document.getElementById('dmPhotoWrap');
+      if (photo) {
+        document.getElementById('dmPhoto').src = photo;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function toggleCurrentFav() {
+      if (currentEntryId == null) return;
+      toggleDictFav(currentEntryId);
+      openDetail(currentEntryId);
+    }
+
+    function toggleCurrentVerified() {
+      if (currentEntryId == null) return;
+      const list = getDict();
+      const idx = list.findIndex(x => x.id === currentEntryId);
+      if (idx !== -1) {
+        list[idx].revisado = !list[idx].revisado;
+        saveDict(list);
+        renderDict();
+        openDetail(currentEntryId);
+      }
+    }
+
+    function deleteCurrentEntry() {
+      if (currentEntryId == null) return;
+      const list = getDict().filter(x => x.id !== currentEntryId);
+      saveDict(list);
+      closeDetailModal();
+      renderDict();
+      showToast('Ficha eliminada');
+    }
+
+    function openEditCurrent() {
+      const item = getDict().find(x => x.id === currentEntryId);
+      if (!item) return;
+      document.getElementById('editNombre').value = item.nombre || '';
+      document.getElementById('editMarcas').value = item.marcas || '';
+      document.getElementById('editCategoria').value = item.categoria || 'Fármacos';
+      document.getElementById('editIndicacion').value = item.indicacion || '';
+      document.getElementById('editDilucion').value = item.dilucion || '';
+      document.getElementById('editAlertas').value = item.alertas || '';
+      document.getElementById('editCuidados').value = item.cuidados || '';
+      closeDetailModal();
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function saveEditEntry() {
+      const list = getDict();
+      const idx = list.findIndex(x => x.id === currentEntryId);
+      if (idx === -1) return;
+      list[idx].nombre = document.getElementById('editNombre').value.trim() || list[idx].nombre;
+      list[idx].marcas = document.getElementById('editMarcas').value.trim();
+      list[idx].categoria = document.getElementById('editCategoria').value;
+      list[idx].indicacion = document.getElementById('editIndicacion').value.trim();
+      list[idx].dilucion = document.getElementById('editDilucion').value.trim();
+      list[idx].alertas = document.getElementById('editAlertas').value.trim();
+      list[idx].cuidados = document.getElementById('editCuidados').value.trim();
+      saveDict(list);
+      closeEditModal();
+      renderDict();
+      showToast('Ficha actualizada');
+    }
+
+    // ==================== ESCALAS ====================
+    function renderScales() {
+      const q = (document.getElementById('scaleSearch')?.value || '').trim().toLowerCase();
+      const favs = getScaleFavs();
+      const filtered = SCALES_DATA.filter(s => {
+        if (activeScaleCat === 'Favoritas' && !favs.includes(s.id)) return false;
+        if (activeScaleCat !== 'Todas' && activeScaleCat !== 'Favoritas' && s.categoria !== activeScaleCat) return false;
+        if (!q) return true;
+        return (
+          s.nombre.toLowerCase().includes(q) ||
+          s.categoria.toLowerCase().includes(q) ||
+          s.keywords.toLowerCase().includes(q) ||
+          s.definicion.toLowerCase().includes(q)
+        );
+      }).sort((a, b) => (favs.includes(b.id) ? 1 : 0) - (favs.includes(a.id) ? 1 : 0));
+
+      const container = document.getElementById('scaleList');
+      if (!container) return;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No se encontraron escalas.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const isFav = favs.includes(s.id);
+        return `
+          <div onclick="openScaleModal('${s.id}')" class="cursor-pointer w-full text-left bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm block">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400">${escapeHtml(s.categoria)}</span>
+              <button type="button" onclick="toggleScaleFav('${s.id}', event)" aria-label="Favorito" class="text-base leading-none ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}">${isFav ? '★' : '☆'}</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(s.nombre)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(s.definicion)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openScaleModal(id) {
+      const scale = SCALES_DATA.find(s => s.id === id);
+      if (!scale) return;
+      currentScale = scale;
+      currentScaleSelections = scale.groups.map(() => 0);
+
+      document.getElementById('smTitle').textContent = scale.nombre;
+      document.getElementById('smCategory').textContent = scale.categoria;
+      document.getElementById('smDefinition').textContent = scale.definicion;
+      document.getElementById('smCriteria').innerHTML = (scale.criteria || [])
+        .map(c => `<div class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(c)}</div>`).join('');
+
+      renderScaleGroups();
+      updateScaleScore();
+      document.getElementById('scaleModal').classList.remove('hidden');
+    }
+
+    function closeScaleModal() {
+      document.getElementById('scaleModal').classList.add('hidden');
+      currentScale = null;
+    }
+
+    function renderScaleGroups() {
+      const container = document.getElementById('smGroups');
+      if (!container || !currentScale) return;
+      container.innerHTML = currentScale.groups.map((g, gi) => `
+        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700 space-y-2">
+          <div class="text-xs font-bold text-slate-700 dark:text-slate-200">${escapeHtml(g.label)}</div>
+          <div class="space-y-1.5">
+            ${g.items.map((item, ii) => {
+              const selected = currentScaleSelections[gi] === ii;
+              return `
+                <button type="button" onclick="selectScaleOption(${gi}, ${ii})"
+                  class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                    selected
+                      ? 'bg-teal-600 text-white border-teal-600 font-semibold'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }">
+                  <span>${escapeHtml(item.label)}</span>
+                  <span class="shrink-0 font-bold ${selected ? 'text-teal-100' : 'text-teal-600 dark:text-teal-400'}">${item.pts}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectScaleOption(groupIdx, itemIdx) {
+      currentScaleSelections[groupIdx] = itemIdx;
+      renderScaleGroups();
+      updateScaleScore();
+    }
+
+    function updateScaleScore() {
+      if (!currentScale) return;
+      let total = 0;
+      currentScale.groups.forEach((g, gi) => {
+        const it = g.items[currentScaleSelections[gi]];
+        if (it) total += Number(it.pts) || 0;
+      });
+      const res = currentScale.interpret(total);
+      document.getElementById('smScore').textContent = total;
+      document.getElementById('smLabel').textContent = res.label;
+      document.getElementById('smDetail').textContent = res.detail;
+      const tone = {
+        emerald: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100',
+        amber: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
+        rose: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100',
+        teal: 'bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-100'
+      };
+      document.getElementById('smResultCard').className = `rounded-2xl p-3.5 border ${tone[res.tone] || tone.teal}`;
+    }
+
+    // ==================== CALCULADORAS ====================
+    function switchCalc(which) {
+      document.getElementById('calc-goteo').classList.toggle('hidden', which !== 'goteo');
+      document.getElementById('calc-dosis').classList.toggle('hidden', which !== 'dosis');
+      const gBtn = document.getElementById('btnCalcGoteo');
+      const dBtn = document.getElementById('btnCalcDosis');
+      const on = 'py-2 rounded-xl text-xs font-bold bg-teal-600 text-white';
+      const off = 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+      gBtn.className = which === 'goteo' ? on : off;
+      dBtn.className = which === 'dosis' ? on : off;
+    }
+
+    function calcGoteo() {
+      const vol = parseFloat(document.getElementById('goteoVol').value) || 0;
+      const hrs = parseFloat(document.getElementById('goteoHoras').value) || 0;
+      const fac = parseFloat(document.getElementById('goteoFactor').value) || 20;
+      if (hrs <= 0) {
+        document.getElementById('resMlh').textContent = '0';
+        document.getElementById('resGtm').textContent = '0';
+        return;
+      }
+      const mlh = vol / hrs;
+      const gtm = (vol * fac) / (hrs * 60);
+      document.getElementById('resMlh').textContent = mlh.toFixed(1);
+      document.getElementById('resGtm').textContent = Math.round(gtm);
+    }
+
+    function calcDosis() {
+      const p = parseFloat(document.getElementById('dosisPresc').value) || 0;
+      const d = parseFloat(document.getElementById('dosisDisp').value) || 0;
+      const v = parseFloat(document.getElementById('dosisVol').value) || 0;
+      if (d <= 0) {
+        document.getElementById('resDosis').textContent = '0.00 ml';
+        return;
+      }
+      const res = (p * v) / d;
+      document.getElementById('resDosis').textContent = `${res.toFixed(2)} ml`;
+    }
+
+    // ==================== IA Y AJUSTES ====================
+    function getAiConfig() {
+      try { return JSON.parse(localStorage.getItem('ep_ai_cfg') || '{}'); } catch (e) { return {}; }
+    }
+
+    function toggleAiFields() {
+      const p = document.getElementById('aiProvider').value;
+      document.getElementById('geminiFields').classList.toggle('hidden', p !== 'gemini');
+      document.getElementById('azureFields').classList.toggle('hidden', p !== 'azure');
+    }
+
+    function loadSettings() {
+      const cfg = getAiConfig();
+      document.getElementById('aiProvider').value = cfg.provider || 'gemini';
+      document.getElementById('geminiKey').value = cfg.geminiKey || '';
+      document.getElementById('azureEndpoint').value = cfg.azureEndpoint || '';
+      document.getElementById('azureDeployment').value = cfg.azureDeployment || '';
+      document.getElementById('azureKey').value = cfg.azureKey || '';
+      toggleAiFields();
+    }
+
+    function saveSettings() {
+      const cfg = {
+        provider: document.getElementById('aiProvider').value,
+        geminiKey: document.getElementById('geminiKey').value.trim(),
+        azureEndpoint: document.getElementById('azureEndpoint').value.trim(),
+        azureDeployment: document.getElementById('azureDeployment').value.trim(),
+        azureKey: document.getElementById('azureKey').value.trim()
+      };
+      localStorage.setItem('ep_ai_cfg', JSON.stringify(cfg));
+      showToast('Ajustes de IA guardados');
+    }
+
+    async function testAiConnection() {
+      saveSettings();
+      const btn = document.getElementById('testAiBtn');
+      const resEl = document.getElementById('testAiResult');
+      btn.disabled = true;
+      btn.textContent = 'Probando...';
+      resEl.className = 'text-[11px] font-semibold text-center text-slate-500 dark:text-slate-400';
+      resEl.textContent = 'Conectando con la IA...';
+      resEl.classList.remove('hidden');
+      try {
+        await callAi('Responde solo con la palabra: OK', 'Test de conexión');
+        resEl.className = 'text-[11px] font-semibold text-center text-emerald-600 dark:text-emerald-400';
+        resEl.textContent = '✓ Conexión correcta. Ya puedes usar la IA.';
+        showToast('Conexión verificada');
+      } catch (e) {
+        resEl.className = 'text-[11px] font-semibold text-center text-rose-600 dark:text-rose-400';
+        resEl.textContent = '✕ Error: ' + (e.message || 'No se pudo conectar');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Probar conexión';
+      }
+    }
+
+    function getAiStats() {
+      try { return JSON.parse(localStorage.getItem('ep_ai_stats') || '{"calls":0,"tokens":0}'); } catch (e) { return { calls: 0, tokens: 0 }; }
+    }
+
+    function addAiUsage(textIn, textOut) {
+      const stats = getAiStats();
+      stats.calls += 1;
+      stats.tokens += Math.max(1, Math.round((String(textIn || '').length + String(textOut || '').length) / 4));
+      localStorage.setItem('ep_ai_stats', JSON.stringify(stats));
+      renderAiStats();
+    }
+
+    function renderAiStats() {
+      const s = getAiStats();
+      document.getElementById('aiStatCalls').textContent = s.calls;
+      document.getElementById('aiStatTokens').textContent = s.tokens.toLocaleString('es-ES');
+    }
+
+    function resetAiStats() {
+      localStorage.setItem('ep_ai_stats', JSON.stringify({ calls: 0, tokens: 0 }));
+      renderAiStats();
+      showToast('Contador de IA reiniciado');
+    }
+
+    async function callAi(systemPrompt, userPrompt) {
+      const cfg = getAiConfig();
+      if ((cfg.provider || 'gemini') === 'gemini') {
+        if (!cfg.geminiKey) throw new Error('Configura tu clave API de Gemini en Ajustes.');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error?.message || 'Error en Gemini API');
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        addAiUsage(systemPrompt + userPrompt, text);
+        return text;
+      } else {
+        if (!cfg.azureEndpoint || !cfg.azureDeployment || !cfg.azureKey) {
+          throw new Error('Completa Endpoint, Deployment y Clave API de Azure en Ajustes.');
+        }
+        const url = `${cfg.azureEndpoint.replace(/\/$/, '')}/openai/deployments/${cfg.azureDeployment}/chat/completions?api-version=2024-12-01-preview`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'api-key': cfg.azureKey },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error?.message || 'Error en Azure OpenAI');
+        const text = data.choices?.[0]?.message?.content || '';
+        addAiUsage(systemPrompt + userPrompt, text);
+        return text;
+      }
+    }
+
+    function parseAiJson(raw) {
+      const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    function openAiCreateModal() {
+      document.getElementById('aiCreateTopic').value = '';
+      document.getElementById('aiCreateClarify').classList.add('hidden');
+      document.getElementById('aiCreateSuggestions').innerHTML = '';
+      document.getElementById('aiCreateModal').classList.remove('hidden');
+    }
+
+    function closeAiCreateModal() {
+      document.getElementById('aiCreateModal').classList.add('hidden');
+    }
+
+    function pickAiSuggestion(text) {
+      document.getElementById('aiCreateTopic').value = text;
+      document.getElementById('aiCreateClarify').classList.add('hidden');
+      generateEntryWithAi();
+    }
+
+    async function generateEntryWithAi() {
+      const topic = document.getElementById('aiCreateTopic').value.trim();
+      const cat = document.getElementById('aiCreateCat').value;
+      if (!topic) return showToast('Escribe un tema primero');
+      const btn = document.getElementById('aiCreateBtn');
+      const clarifyBox = document.getElementById('aiCreateClarify');
+      const sugBox = document.getElementById('aiCreateSuggestions');
+      clarifyBox.classList.add('hidden');
+      sugBox.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Generando...';
+      try {
+        const sys = 'Eres un asistente de enfermería en España. Si el término que escribe el usuario está mal escrito, es ambiguo o no existe como tal, responde SOLO con un JSON: {"estado":"pregunta","pregunta":"¿Te refieres a ...?","sugerencias":["opción 1","opción 2"]}. Si es un medicamento y el usuario escribe un nombre comercial (ej. Nolotil, Clexane), pon SIEMPRE el principio activo en "nombre" y las marcas comerciales habituales en España en "marcas" (separadas por comas). Si no es un fármaco, deja "marcas" vacío "". Responde SOLO con un JSON válido (sin texto extra) con las claves: estado ("ok"), nombre, marcas, categoria (una de: Fármacos, Sueros, Técnicas, Curas / Heridas, Patologías, Urgencias / Protocolos, Analíticas / Valores), indicacion, dilucion (si es técnica o cura, un paso corto por línea separado por \\n), alertas, cuidados.';
+        const reply = await callAi(sys, `Crea una ficha clínica esquemática sobre: ${topic}. Categoría sugerida: ${cat}.`);
+        const obj = parseAiJson(reply);
+        if (obj.estado === 'pregunta' && obj.pregunta) {
+          document.getElementById('aiCreateQuestion').textContent = obj.pregunta;
+          const sugs = Array.isArray(obj.sugerencias) ? obj.sugerencias : [];
+          sugBox.innerHTML = sugs.map(s => `
+            <button type="button" onclick="pickAiSuggestion('${escapeHtml(s).replace(/'/g, "\\'")}')"
+              class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100">
+              ${escapeHtml(s)}
+            </button>
+          `).join('');
+          clarifyBox.classList.remove('hidden');
+          return;
+        }
+        const list = getDict();
+        list.unshift({
+          id: Date.now(),
+          nombre: obj.nombre || topic,
+          marcas: obj.marcas || '',
+          categoria: GROUP_MAP[obj.categoria] ? obj.categoria : (cat !== 'Auto-detectar' ? cat : 'Fármacos'),
+          indicacion: obj.indicacion || '',
+          dilucion: obj.dilucion || '',
+          alertas: obj.alertas || '',
+          cuidados: obj.cuidados || '',
+          revisado: false,
+          fav: false
+        });
+        saveDict(list);
+        closeAiCreateModal();
+        renderDict();
+        showToast('Ficha creada y guardada');
+      } catch (e) {
+        showToast(e.message || 'No se pudo generar la ficha');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generar y guardar ficha';
+      }
+    }
+
+    function appendChatMsg(role, text, parsedEntry = null) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-8 bg-teal-600 text-white rounded-2xl p-3 text-xs'
+        : 'mr-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-2xl p-3 text-xs space-y-2';
+      div.innerHTML = `<div class="whitespace-pre-wrap">${escapeHtml(text)}</div>`;
+      if (parsedEntry) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bg-teal-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl';
+        b.textContent = '+ Guardar como ficha';
+        b.onclick = () => {
+          const list = getDict();
+          list.unshift({ id: Date.now(), ...parsedEntry, revisado: false, fav: false });
+          saveDict(list);
+          renderDict();
+          switchTab('dict');
+          showToast('Ficha guardada en Diccionario');
+        };
+        div.appendChild(b);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickChat(text, ficha) {
+      chatFichaMode = ficha;
+      document.getElementById('chatModeToggle').textContent = ficha ? 'Modo: Generar ficha' : 'Modo: Chat';
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const sendBtn = document.getElementById('chatSendBtn');
+      const box = document.getElementById('chatMessages');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      appendChatMsg('user', msg);
+
+      const typingEl = document.createElement('div');
+      typingEl.className = 'mr-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-400 rounded-2xl p-3 text-xs italic animate-pulse';
+      typingEl.textContent = 'Pensando...';
+      box.appendChild(typingEl);
+      box.scrollTop = box.scrollHeight;
+      sendBtn.disabled = true;
+
+      try {
+        if (chatFichaMode) {
+          const sys = 'Eres un asistente de enfermería en España. Si es un fármaco, pon el principio activo en nombre y las marcas comerciales habituales en marcas (si no aplica, vacío). Responde SOLO con un JSON válido con las claves: nombre, marcas, categoria, indicacion, dilucion (un paso por línea en Técnicas/Curas), alertas, cuidados.';
+          const reply = await callAi(sys, msg);
+          const obj = parseAiJson(reply);
+          typingEl.remove();
+          appendChatMsg('ai', `${obj.nombre} (${obj.categoria})\n\n• Para qué: ${obj.indicacion}\n• Pasos/Dilución:\n${obj.dilucion}\n• Ojo: ${obj.alertas}`, {
+            nombre: obj.nombre || msg,
+            marcas: obj.marcas || '',
+            categoria: GROUP_MAP[obj.categoria] ? obj.categoria : 'Fármacos',
+            indicacion: obj.indicacion || '',
+            dilucion: obj.dilucion || '',
+            alertas: obj.alertas || '',
+            cuidados: obj.cuidados || ''
+          });
+        } else {
+          const reply = await callAi('Eres Enfermería, asistente breve y esquemático para estudiantes de Enfermería en España. Recuerda contrastar con AEMPS/CIMA.', msg);
+          typingEl.remove();
+          appendChatMsg('ai', reply);
+        }
+      } catch (e) {
+        typingEl.remove();
+        appendChatMsg('ai', 'Error: ' + (e.message || 'Revisa tus ajustes de IA'));
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // ==================== BACKUP JSON ====================
+    function exportBackup() {
+      const data = { dict: getDict(), scaleFavs: getScaleFavs(), exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `enferpocket-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Backup descargado');
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.dict)) saveDict(data.dict);
+          if (Array.isArray(data.scaleFavs)) localStorage.setItem('ep_scale_favs', JSON.stringify(data.scaleFavs));
+          renderDict();
+          renderScales();
+          showToast('Backup importado');
+        } catch (e) {
+          showToast('Archivo JSON inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== PWA ====================
+    function initPwaManifest() {
+      try {
+        const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Ctext x='64' y='79' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='54' fill='white'%3EE%2B%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Enfermería',
+          short_name: 'Enfermería',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#2563eb',
+          icons: [{ src: icon, sizes: '128x128', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    // ==================== INICIALIZACIÓN ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initIndexedDB();
+      initPwaManifest();
+
+      // Tema oscuro / claro
+      const themeBtn = document.getElementById('themeToggle');
+      if (localStorage.getItem('ep_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        themeBtn.textContent = '☀️ Claro';
+      }
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ep_theme', isDark ? 'dark' : 'light');
+        themeBtn.textContent = isDark ? '☀️ Claro' : '🌙 Oscuro';
+      });
+
+      // Filtros Diccionario
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white'
+              : 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+          });
+          renderDict();
+        });
+      });
+      document.getElementById('dictSearch').addEventListener('input', renderDict);
+
+      // Filtros Escalas
+      document.querySelectorAll('.scat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeScaleCat = btn.dataset.scat;
+          document.querySelectorAll('.scat-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white'
+              : 'scat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+          });
+          renderScales();
+        });
+      });
+      document.getElementById('scaleSearch').addEventListener('input', renderScales);
+
+      // Subir foto en detalle
+      document.getElementById('detailPhotoInput').addEventListener('change', async ev => {
+        const file = ev.target.files?.[0];
+        if (!file || currentEntryId == null) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          await savePhoto(currentEntryId, reader.result);
+          openDetail(currentEntryId);
+          showToast('Foto guardada');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Chat IA
+      document.getElementById('chatModeToggle').addEventListener('click', () => {
+        chatFichaMode = !chatFichaMode;
+        document.getElementById('chatModeToggle').textContent = chatFichaMode ? 'Modo: Generar ficha' : 'Modo: Chat';
+      });
+      document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+      document.getElementById('chatInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendChat();
+      });
+
+      renderDict();
+      renderScales();
+      calcGoteo();
+      calcDosis();
+      loadSettings();
+      renderAiStats();
+    });
+  </script>
+</body>
+</html>
