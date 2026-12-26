@@ -2,10 +2,11 @@
 <html lang="es" class="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Enfermería</title>
   <!-- PWA / Pantalla completa en móvil -->
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Enfermería">
@@ -39,6 +40,9 @@
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    header { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    nav { padding-bottom: env(safe-area-inset-bottom); }
+    main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
@@ -113,9 +117,14 @@
           <h2 class="text-base font-black text-slate-900 dark:text-white">Chat IA</h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Consulta dudas o genera fichas directas</p>
         </div>
-        <button id="chatModeToggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 text-[11px] font-bold text-teal-700 dark:text-teal-300">
-          Modo: Chat
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="chatClearBtn" type="button" onclick="clearChatHistory()" class="px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300" title="Empezar conversación nueva">
+            Nuevo chat
+          </button>
+          <button id="chatModeToggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 text-[11px] font-bold text-teal-700 dark:text-teal-300">
+            Modo: Chat
+          </button>
+        </div>
       </div>
 
       <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2.5 pb-3 pr-1">
@@ -337,10 +346,6 @@
       </div>
 
       <div class="p-4 overflow-y-auto space-y-3">
-        <div id="dmPhotoWrap" class="hidden">
-          <img id="dmPhoto" src="" alt="Foto de la ficha" class="w-full max-h-48 object-cover rounded-2xl border border-slate-200 dark:border-slate-700">
-        </div>
-
         <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700">
           <div class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1">🎯 Para qué sirve</div>
           <p id="dmIndicacion" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
@@ -361,16 +366,9 @@
           <p id="dmCuidados" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
         </div>
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button id="dmVerifiedBtn" type="button" onclick="toggleCurrentVerified()" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-            Marcar revisado
-          </button>
-          <label class="cursor-pointer text-xs font-bold py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-            📷 Foto
-            <input id="detailPhotoInput" type="file" accept="image/*" class="hidden">
-          </label>
-          <button type="button" onclick="openEditCurrent()" class="text-xs font-bold py-2 px-3 rounded-xl bg-teal-600 text-white">Editar</button>
-          <button type="button" onclick="deleteCurrentEntry()" class="text-xs font-bold py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">Borrar</button>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="openEditCurrent()" class="flex-1 text-xs font-bold py-2.5 px-3 rounded-xl bg-teal-600 text-white">Editar</button>
+          <button type="button" onclick="deleteCurrentEntry()" class="flex-1 text-xs font-bold py-2.5 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">Borrar</button>
         </div>
       </div>
     </div>
@@ -732,6 +730,7 @@
     let currentScale = null;
     let currentScaleSelections = [];
     let chatFichaMode = false;
+    let chatHistory = [];
     let db = null;
 
     // ==================== UTILIDADES ====================
@@ -801,7 +800,20 @@
       if (idx !== -1) {
         list[idx].fav = !list[idx].fav;
         saveDict(list);
-        renderDict();
+        // Cerrar modales al tocar fuera (en el fondo oscuro)
+      ['detailModal', 'scaleModal', 'editModal', 'aiCreateModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', ev => {
+            if (ev.target === el) {
+              if (id === 'scaleModal') currentScale = null;
+              closeModal(id);
+            }
+          });
+        }
+      });
+
+      renderDict();
       }
     }
 
@@ -885,7 +897,6 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400">${escapeHtml(item.categoria)}</span>
             <div class="flex items-center gap-2">
-              ${item.revisado ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Revisado</span>' : ''}
               <button type="button" onclick="toggleDictFav(${item.id}, event)" aria-label="Favorito" class="text-base leading-none ${item.fav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}">${item.fav ? '★' : '☆'}</button>
             </div>
           </div>
@@ -895,6 +906,37 @@
         </div>
       `).join('');
     }
+
+    // ==================== GESTIÓN DE MODALES (CLIC FUERA Y BOTÓN ATRÁS) ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        try { history.pushState({ modal: id }, ''); } catch (e) {}
+      }
+    }
+
+    function closeModal(id, fromPop = false) {
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.add('hidden');
+      if (!fromPop && history.state && history.state.modal === id) {
+        try { history.back(); } catch (e) {}
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      const modals = ['detailModal', 'scaleModal', 'editModal', 'aiCreateModal'];
+      for (const id of modals) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          if (id === 'scaleModal') currentScale = null;
+          return;
+        }
+      }
+    });
 
     async function openDetail(id) {
       const item = getDict().find(x => x.id === Number(id));
@@ -921,9 +963,6 @@
       favBtn.textContent = item.fav ? '★' : '☆';
       favBtn.className = `w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-base flex items-center justify-center ${item.fav ? 'text-amber-400' : 'text-slate-400'}`;
 
-      const verBtn = document.getElementById('dmVerifiedBtn');
-      verBtn.textContent = item.revisado ? '✓ Revisado' : 'Marcar revisado';
-
       const isStep = item.categoria === 'Técnicas' || item.categoria === 'Curas / Heridas';
       document.getElementById('dmDilucionLabel').textContent = isStep ? '🪜 Pasos clave' : '💧 Dilución / Referencia';
       const dilEl = document.getElementById('dmDilucion');
@@ -938,20 +977,11 @@
         dilEl.textContent = item.dilucion || '—';
       }
 
-      const photo = await getPhoto(item.id);
-      const wrap = document.getElementById('dmPhotoWrap');
-      if (photo) {
-        document.getElementById('dmPhoto').src = photo;
-        wrap.classList.remove('hidden');
-      } else {
-        wrap.classList.add('hidden');
-      }
-
-      document.getElementById('detailModal').classList.remove('hidden');
+      openModal('detailModal');
     }
 
     function closeDetailModal() {
-      document.getElementById('detailModal').classList.add('hidden');
+      closeModal('detailModal');
     }
 
     function toggleCurrentFav() {
@@ -992,11 +1022,11 @@
       document.getElementById('editAlertas').value = item.alertas || '';
       document.getElementById('editCuidados').value = item.cuidados || '';
       closeDetailModal();
-      document.getElementById('editModal').classList.remove('hidden');
+      openModal('editModal');
     }
 
     function closeEditModal() {
-      document.getElementById('editModal').classList.add('hidden');
+      closeModal('editModal');
     }
 
     function saveEditEntry() {
@@ -1068,11 +1098,11 @@
 
       renderScaleGroups();
       updateScaleScore();
-      document.getElementById('scaleModal').classList.remove('hidden');
+      openModal('scaleModal');
     }
 
     function closeScaleModal() {
-      document.getElementById('scaleModal').classList.add('hidden');
+      closeModal('scaleModal');
       currentScale = null;
     }
 
@@ -1247,43 +1277,51 @@
       showToast('Contador de IA reiniciado');
     }
 
-    async function callAi(systemPrompt, userPrompt) {
+    async function callAi(systemPrompt, userPrompt, history = []) {
       const cfg = getAiConfig();
+      const historyText = (Array.isArray(history) ? history : []).map(m => m.content || '').join(' ');
       if ((cfg.provider || 'gemini') === 'gemini') {
         if (!cfg.geminiKey) throw new Error('Configura tu clave API de Gemini en Ajustes.');
+        const contents = [
+          ...(Array.isArray(history) ? history : []).map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          })),
+          { role: 'user', parts: [{ text: userPrompt }] }
+        ];
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ parts: [{ text: userPrompt }] }]
+            contents
           })
         });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error?.message || 'Error en Gemini API');
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        addAiUsage(systemPrompt + userPrompt, text);
+        addAiUsage(systemPrompt + historyText + userPrompt, text);
         return text;
       } else {
         if (!cfg.azureEndpoint || !cfg.azureDeployment || !cfg.azureKey) {
           throw new Error('Completa Endpoint, Deployment y Clave API de Azure en Ajustes.');
         }
+        const messages = [
+          { role: 'system', content: systemPrompt },
+          ...(Array.isArray(history) ? history : []),
+          { role: 'user', content: userPrompt }
+        ];
         const url = `${cfg.azureEndpoint.replace(/\/$/, '')}/openai/deployments/${cfg.azureDeployment}/chat/completions?api-version=2024-12-01-preview`;
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'api-key': cfg.azureKey },
-          body: JSON.stringify({
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
-            ]
-          })
+          body: JSON.stringify({ messages })
         });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error?.message || 'Error en Azure OpenAI');
         const text = data.choices?.[0]?.message?.content || '';
-        addAiUsage(systemPrompt + userPrompt, text);
+        addAiUsage(systemPrompt + historyText + userPrompt, text);
         return text;
       }
     }
@@ -1297,11 +1335,11 @@
       document.getElementById('aiCreateTopic').value = '';
       document.getElementById('aiCreateClarify').classList.add('hidden');
       document.getElementById('aiCreateSuggestions').innerHTML = '';
-      document.getElementById('aiCreateModal').classList.remove('hidden');
+      openModal('aiCreateModal');
     }
 
     function closeAiCreateModal() {
-      document.getElementById('aiCreateModal').classList.add('hidden');
+      closeModal('aiCreateModal');
     }
 
     function pickAiSuggestion(text) {
@@ -1388,6 +1426,15 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function clearChatHistory() {
+      chatHistory = [];
+      const box = document.getElementById('chatMessages');
+      if (box) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-xs text-slate-600 dark:text-slate-300">Conversación nueva lista. Pregúntame lo que necesites o cambia a <b>Modo: Generar ficha</b>.</div>`;
+      }
+      showToast('Chat reiniciado');
+    }
+
     function quickChat(text, ficha) {
       chatFichaMode = ficha;
       document.getElementById('chatModeToggle').textContent = ficha ? 'Modo: Generar ficha' : 'Modo: Chat';
@@ -1427,7 +1474,11 @@
             cuidados: obj.cuidados || ''
           });
         } else {
-          const reply = await callAi('Eres Enfermería, asistente breve y esquemático para estudiantes de Enfermería en España. Recuerda contrastar con AEMPS/CIMA.', msg);
+          const sysChat = 'Eres un compañero de Enfermería en España que explica las dudas de forma cercana, natural, directa y sin sonar robótico. Usa tuteo, ve al grano y pon ejemplos prácticos cuando ayuden. Si mencionas dosis o fármacos, recuerda de forma breve contrastarlo con protocolo o CIMA/AEMPS.';
+          const reply = await callAi(sysChat, msg, chatHistory);
+          chatHistory.push({ role: 'user', content: msg });
+          chatHistory.push({ role: 'assistant', content: reply });
+          if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
           typingEl.remove();
           appendChatMsg('ai', reply);
         }
@@ -1477,9 +1528,9 @@
           name: 'Enfermería',
           short_name: 'Enfermería',
           start_url: '.',
-          display: 'standalone',
-          background_color: '#f8fafc',
-          theme_color: '#2563eb',
+          display: 'fullscreen',
+          background_color: '#ffffff',
+          theme_color: '#ffffff',
           icons: [{ src: icon, sizes: '128x128', type: 'image/svg+xml' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
@@ -1536,19 +1587,6 @@
         });
       });
       document.getElementById('scaleSearch').addEventListener('input', renderScales);
-
-      // Subir foto en detalle
-      document.getElementById('detailPhotoInput').addEventListener('change', async ev => {
-        const file = ev.target.files?.[0];
-        if (!file || currentEntryId == null) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          await savePhoto(currentEntryId, reader.result);
-          openDetail(currentEntryId);
-          showToast('Foto guardada');
-        };
-        reader.readAsDataURL(file);
-      });
 
       // Chat IA
       document.getElementById('chatModeToggle').addEventListener('click', () => {
